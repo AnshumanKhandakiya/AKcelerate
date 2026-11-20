@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -86,28 +88,41 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DB_ENGINE = os.getenv('DJANGO_DB_ENGINE', 'django.db.backends.sqlite3').lower()
-if DB_ENGINE in {'sqlite', 'django.db.backends.sqlite'}:
-    DB_ENGINE = 'django.db.backends.sqlite3'
-
-if DB_ENGINE == 'django.db.backends.sqlite3':
+DATABASE_URL = os.getenv('DATABASE_URL')
+if DATABASE_URL:
     DATABASES = {
         'default': {
-            'ENGINE': DB_ENGINE,
-            'NAME': BASE_DIR / os.getenv('DJANGO_DB_NAME', 'db.sqlite3'),
+            **dj_database_url.parse(
+                DATABASE_URL,
+                conn_max_age=600,
+                conn_health_checks=True,
+                ssl_require=True,
+            ),
         }
     }
 else:
-    DATABASES = {
-        'default': {
-            'ENGINE': DB_ENGINE,
-            'NAME': os.getenv('DJANGO_DB_NAME', ''),
-            'USER': os.getenv('DJANGO_DB_USER', ''),
-            'PASSWORD': os.getenv('DJANGO_DB_PASSWORD', ''),
-            'HOST': os.getenv('DJANGO_DB_HOST', ''),
-            'PORT': os.getenv('DJANGO_DB_PORT', ''),
+    DB_ENGINE = os.getenv('DJANGO_DB_ENGINE', 'django.db.backends.sqlite3').lower()
+    if DB_ENGINE in {'sqlite', 'django.db.backends.sqlite'}:
+        DB_ENGINE = 'django.db.backends.sqlite3'
+
+    if DB_ENGINE == 'django.db.backends.sqlite3':
+        DATABASES = {
+            'default': {
+                'ENGINE': DB_ENGINE,
+                'NAME': BASE_DIR / os.getenv('DJANGO_DB_NAME', 'db.sqlite3'),
+            }
         }
-    }
+    else:
+        DATABASES = {
+            'default': {
+                'ENGINE': DB_ENGINE,
+                'NAME': os.getenv('DJANGO_DB_NAME', ''),
+                'USER': os.getenv('DJANGO_DB_USER', ''),
+                'PASSWORD': os.getenv('DJANGO_DB_PASSWORD', ''),
+                'HOST': os.getenv('DJANGO_DB_HOST', ''),
+                'PORT': os.getenv('DJANGO_DB_PORT', ''),
+            }
+        }
 
 
 # Password validation
@@ -146,6 +161,14 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 
 # Email
@@ -170,3 +193,5 @@ CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

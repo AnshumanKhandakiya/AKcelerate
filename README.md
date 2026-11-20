@@ -34,56 +34,36 @@ SQLite is the default and `db.sqlite3` is local data. Run `python manage.py migr
 
 Settings are read from `.env`. Keep secrets and database credentials out of source control. The default email backend is Django's console backend and does not send real mail. Real email delivery requires SMTP configuration.
 
-## Deploy to PythonAnywhere
+## Deploy to Render with Neon PostgreSQL
 
-PythonAnywhere is the simplest deployment path for this project with SQLite because the app and database can live together in your persistent home directory.
+Render's app filesystem is not a reliable place for a production SQLite database. This setup uses Render for the Django app and Neon for persistent PostgreSQL storage.
 
-1. Create a PythonAnywhere account and a new web app. Choose a Python version supported by both PythonAnywhere and the pinned Django version in `requirements.txt`.
-2. Clone this repository into `/home/<your-username>/AKcelerate` using a Bash console. Create and activate a virtual environment, then install dependencies:
+1. Create a Neon project and copy its pooled PostgreSQL connection string. Keep it private; do not add it to GitHub or paste it into chat.
+2. In Render, create a Web Service from the public GitHub repository `AnshumanKhandakiya/AKcelerate`. Choose a Python runtime supported by the pinned Django version in `requirements.txt`.
+3. Configure the service commands:
 
-   ```bash
-   cd /home/<your-username>/AKcelerate
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
+   - Build: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+   - Start: `gunicorn config.wsgi:application`
 
-3. Create a `.env` file in the project directory (never commit it) with production values:
+4. Add these environment variables in Render's service settings. Replace the host with the service's actual `*.onrender.com` hostname, and use a newly generated secret key:
 
-   ```dotenv
-   DJANGO_SECRET_KEY=<a-long-random-secret>
+   ```text
    DJANGO_DEBUG=False
-   DJANGO_ALLOWED_HOSTS=<your-username>.pythonanywhere.com
-   DJANGO_DB_ENGINE=django.db.backends.sqlite3
-   DJANGO_DB_NAME=/home/<your-username>/AKcelerate/db.sqlite3
+   DJANGO_SECRET_KEY=<a-long-random-secret>
+   DJANGO_ALLOWED_HOSTS=<your-service>.onrender.com
+   DATABASE_URL=<your-private-Neon-pooled-connection-string>
    ```
 
-   Use a newly generated secret key and replace both occurrences of `<your-username>`.
+   The database URL parser requires SSL for PostgreSQL connections. Never commit `.env` or put the Neon URL in source control.
 
-4. In the PythonAnywhere Web tab, set the virtualenv path to `/home/<your-username>/AKcelerate/.venv`. Edit the app's WSGI configuration file so it adds the project directory to `sys.path` and loads `config.wsgi.application`:
-
-   ```python
-   import sys
-
-   project_home = '/home/<your-username>/AKcelerate'
-   if project_home not in sys.path:
-       sys.path.insert(0, project_home)
-
-   from config.wsgi import application
-   ```
-
-5. In a Bash console with the virtual environment active, initialize the database and static files, then create the administrator:
+5. Apply migrations and create the administrator using a Render Shell, or from a local checkout whose private `.env` contains the same `DATABASE_URL`:
 
    ```bash
-   cd /home/<your-username>/AKcelerate
    python manage.py migrate
-   python manage.py collectstatic --noinput
    python manage.py createsuperuser
    ```
 
-6. In the Web tab, map the URL `/static/` to `/home/<your-username>/AKcelerate/staticfiles`, then reload the web app.
-
-The SQLite database remains in the persistent home directory. Back it up regularly. For a larger or multi-instance deployment, use a managed database instead of SQLite.
+The project serves Django static files through WhiteNoise. Neon owns the persistent database; back it up using Neon. The default local setup still uses SQLite when `DATABASE_URL` is unset.
 
 ## Checks
 
