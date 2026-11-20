@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Opportunities | AKcelerate{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Opportunities</h1>
+    <form method="get" class="filters">
+        <label for="location">Location</label>
+        <input id="location" name="location" value="{{ location_filter }}">
+        <label for="skill">Required skill</label>
+        <input id="skill" name="skill" value="{{ skill_filter }}">
+        <button class="button" type="submit">Filter</button>
+    </form>
+</section>
+{% for opportunity in opportunities %}
+    <article class="card record-card">
+        <h2>{{ opportunity.title }}</h2>
+        <p>{{ opportunity.company.name }} · {{ opportunity.location }}</p>
+        <p>{{ opportunity.description }}</p>
+        {% if opportunity.required_skills %}<p><strong>Skills:</strong> {{ opportunity.required_skills }}</p>{% endif %}
+        {% if opportunity.qualifications %}<p><strong>Qualifications:</strong> {{ opportunity.qualifications }}</p>{% endif %}
+        {% if opportunity.eligibility %}<p><strong>Eligibility:</strong> {{ opportunity.eligibility }}</p>{% endif %}
+        {% if opportunity.deadline %}<p>Apply by {{ opportunity.deadline }}</p>{% endif %}
+        {% if opportunity.id in applied_ids %}
+            <p>You have applied.</p>
+        {% else %}
+            <form method="post" action="{% url 'apply_opportunity' opportunity_id=opportunity.id %}">
+                {% csrf_token %}
+                <button class="button" type="submit">Apply</button>
+            </form>
+        {% endif %}
+    </article>
+{% empty %}
+    <p>No published opportunities match your filters.</p>
+{% endfor %}
+{% endblock %}

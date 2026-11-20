@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ portal_name }} Sign in | AKcelerate{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="eyebrow">{{ portal_name }} Portal</div>
+    <h1 style="font-size: 2rem">Sign in</h1>
+    <p class="subtitle">Use your {{ portal_name|lower }} account to continue.</p>
+    <form method="post">
+        {% csrf_token %}
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button" type="submit">Sign in</button>
+    </form>
+    <p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+    <p>New here? <a href="{% url 'portal_register' portal=portal %}">Create an account</a></p>
+    <a class="back" href="{% url 'portal_entry' portal=portal %}">← Back to {{ portal_name }} Portal</a>
+</section>
+{% endblock %}

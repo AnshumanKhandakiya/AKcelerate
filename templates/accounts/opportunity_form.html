@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Opportunity | AKcelerate{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1 style="font-size: 2rem">{% if opportunity %}Edit opportunity{% else %}Create opportunity{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="message">{{ error }}</div>{% endfor %}
+        {% endfor %}
+        <button class="button" type="submit">Save opportunity</button>
+    </form>
+</section>
+{% endblock %}

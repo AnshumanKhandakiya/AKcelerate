@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Verify email | AKcelerate{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1 style="font-size: 2rem">Verify your email</h1>
+    {% if valid %}
+        <p>Confirm this address to activate your student account. Your college will still need to review your profile.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="button" type="submit">Verify email and activate account</button>
+        </form>
+    {% else %}
+        <p>This link is invalid, expired, or has already been used. Register again or contact support for help.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ portal_name }} portal | AKcelerate{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="eyebrow">{{ portal_name }} Portal</div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    {% if is_portal_admin %}
+        <p class="subtitle">Administrator access is enabled for every portal.</p>
+    {% elif portal == 'student' and student_profile %}
+        {% if not email_is_verified %}
+            <div class="message">
+                Verify your email before your college can review your profile or companies can discover it.
+                <form method="post" action="{% url 'resend_email_verification' %}">
+                    {% csrf_token %}
+                    <button class="button" type="submit">Send verification link</button>
+                </form>
+            </div>
+        {% endif %}
+        {% if student_profile.status == 'PENDING' or student_profile.status == 'RESUBMISSION_REQUIRED' %}
+            <p class="subtitle">Your college is reviewing your student details. Your account is pending verification.</p>
+            <p>College: {{ student_profile.college.name }} · Program: {{ student_profile.program }}</p>
+            {% if student_profile.review_reason %}<p>{{ student_profile.review_reason }}</p>{% endif %}
+        {% elif student_profile.status == 'REJECTED' %}
+            <p class="subtitle">Your college could not verify your details. Reason: {{ student_profile.review_reason|default:'Contact your college for next steps.' }}</p>
+        {% else %}
+            <p class="subtitle">Your student account has been verified by {{ student_profile.college.name }}.</p>
+        {% endif %}
+        {% if selected_applications %}
+            <section class="selection-notice" role="status">
+                <div class="eyebrow">Good news</div>
+                <h2>You have been selected</h2>
+                {% for application in selected_applications %}
+                    <p><strong>{{ application.opportunity.company.name }}</strong> selected you for
+                        <strong>{{ application.opportunity.title }}</strong>.</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+        <p><a class="button" href="{% url 'student_profile' %}">Update profile</a>
+        <a class="button" href="{% url 'opportunity_list' %}">Browse opportunities</a></p>
+        <h2>Your applications</h2>
+        {% for application in applications %}
+            <p>{{ application.opportunity.title }} · {{ application.get_status_display }}</p>
+        {% empty %}
+            <p>You have not applied to any opportunities yet.</p>
+        {% endfor %}
+        {% if student_reviews %}
+            <h2>Verification history</h2>
+            {% for review in student_reviews %}
+                <p>{{ review.get_status_display }} · {{ review.created_at }}{% if review.reason %} · {{ review.reason }}{% endif %}</p>
+            {% endfor %}
+        {% endif %}
+    {% elif portal == 'college' and college_profile %}
+        {% if college_profile.status == 'PENDING' %}
+            <p class="subtitle">Your college registration is waiting for administrator approval. Students cannot register with this domain until it is approved.</p>
+            <p>Registered domain: {{ college_profile.domain }}</p>
+        {% elif college_profile.status == 'REJECTED' %}
+            <p class="subtitle">Your college registration was not approved. Contact the AKcelerate administrator.</p>
+        {% else %}
+            <p class="subtitle">Manage student verification for {{ college_profile.name }} ({{ college_profile.domain }}).</p>
+        {% endif %}
+    {% else %}
+        <p class="subtitle">Your {{ portal_name|lower }} workspace is ready for the next stage of AKcelerate.</p>
+    {% endif %}
+</section>
+
+{% if portal == 'college' and is_portal_admin %}
+<section class="card stack-card">
+    <h2>College registrations awaiting approval</h2>
+    {% for college in pending_colleges %}
+        <div class="review-row">
+            <strong>{{ college.name }}</strong> · {{ college.domain }} · {{ college.user.email }}
+            <form method="post" action="{% url 'review_college' college_id=college.id %}" class="review-actions">
+                {% csrf_token %}
+                <button class="button" name="status" value="APPROVED" type="submit">Approve domain</button>
+                <button class="button" name="status" value="REJECTED" type="submit">Reject</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>No college registrations are waiting for approval.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if portal == 'college' and college_profile.status == 'APPROVED' or portal == 'college' and is_portal_admin %}
+<section class="card">
+    <h2>Students awaiting review</h2>
+    {% for student in pending_students %}
+        <div class="review-row">
+            <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
+            · {{ student.user.email }}<br>
+            Student ID: {{ student.student_id }} · Program: {{ student.program }}
+            {% if student.skills %}<p>Skills: {{ student.skills }}</p>{% endif %}
+            {% if student.qualifications %}<p>Qualifications: {{ student.qualifications }}</p>{% endif %}
+            {% if student.experience %}<p>Experience: {{ student.experience }}</p>{% endif %}
+            {% if student.review_reason %}<p>Reason: {{ student.review_reason }}</p>{% endif %}
+            {% if is_portal_admin %}<br>College: {{ student.college.name }} ({{ student.college.domain }}){% endif %}
+            <form method="post" action="{% url 'verify_student' student_id=student.id %}" class="review-actions">
+                {% csrf_token %}
+                <button class="button" name="status" value="VERIFIED" type="submit">Verify student</button>
+            </form>
+            <form method="post" action="{% url 'verify_student' student_id=student.id %}" class="review-actions">
+                {% csrf_token %}
+                <input name="reason" required aria-label="Rejection reason" placeholder="Reason for rejection">
+                <button class="button" name="status" value="REJECTED" type="submit">Reject</button>
+            </form>
+            <form method="post" action="{% url 'verify_student' student_id=student.id %}" class="review-actions">
+                {% csrf_token %}
+                <input name="reason" required aria-label="Correction request" placeholder="Information to correct">
+                <button class="button" name="status" value="RESUBMISSION_REQUIRED" type="submit">Request corrections</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>No students are waiting for verification.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if portal == 'college' and is_portal_admin or portal == 'college' and college_profile.status == 'APPROVED' %}
+<section class="card stack-card">
+    <h2>Students selected by companies</h2>
+    {% for application in selected_applications %}
+        <div class="review-row">
+            <strong>{{ application.student.user.get_full_name|default:application.student.user.username }}</strong>
+            was selected by <strong>{{ application.opportunity.company.name }}</strong>
+            for <strong>{{ application.opportunity.title }}</strong>.
+            <p>{{ application.student.program }} · {{ application.student.college.name }} ·
+                Updated {{ application.updated_at }}</p>
+        </div>
+    {% empty %}
+        <p>No students from this college have been selected yet.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if portal == 'company' and company_profile %}
+<section class="card">
+    <h2>{{ company_profile.name }}</h2>
+    <p>
+        <a class="button" href="{% url 'company_profile' %}">Company profile</a>
+        <a class="button" href="{% url 'company_opportunity_create' %}">Create opportunity</a>
+        <a class="button" href="{% url 'company_students' %}">Verified student directory</a>
+        <a class="button" href="{% url 'company_applications' %}">Review applications</a>
+    </p>
+    <h3>Your opportunities</h3>
+    {% for opportunity in opportunities %}
+        <p>{{ opportunity.title }} · {{ opportunity.get_status_display }}
+            <a href="{% url 'company_opportunity_edit' opportunity_id=opportunity.id %}">Edit</a></p>
+    {% empty %}
+        <p>You have not created any opportunities.</p>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if portal == 'college' and not is_portal_admin and not college_profile %}
+<section class="card">
+    <p>This account has no college profile yet. Register a college account to submit its official email domain for approval.</p>
+</section>
+{% endif %}
+
+<a class="back" href="{% url 'home' %}">← Back to welcome page</a>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Verified students | AKcelerate{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Verified student directory</h1>
+    <p class="subtitle">Only college-verified profiles are shown. Contact details and student IDs are private.</p>
+    <form method="get" class="filters">
+        <label for="location">Location</label>
+        <input id="location" name="location" value="{{ location_filter }}">
+        <label for="skill">Skill</label>
+        <input id="skill" name="skill" value="{{ skill_filter }}">
+        <button class="button" type="submit">Filter</button>
+    </form>
+</section>
+<section class="portals">
+    {% for student in students %}
+        <article class="card">
+            <h2>{{ student.program }}</h2>
+            <p>{{ student.college.name }} · {{ student.location|default:'Location not specified' }}</p>
+            {% if student.skills %}<p><strong>Skills:</strong> {{ student.skills }}</p>{% endif %}
+            {% if student.qualifications %}<p><strong>Qualifications:</strong> {{ student.qualifications }}</p>{% endif %}
+            {% if student.experience %}<p><strong>Experience:</strong> {{ student.experience }}</p>{% endif %}
+        </article>
+    {% empty %}
+        <p>No verified student profiles match your filters.</p>
+    {% endfor %}
+</section>
+{% endblock %}

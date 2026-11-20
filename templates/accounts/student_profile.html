@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Student profile | AKcelerate{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1 style="font-size: 2rem">Student profile</h1>
+    <p>Verification status: <strong>{{ profile.get_status_display }}</strong></p>
+    {% if profile.review_reason %}<p>{{ profile.review_reason }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="message">{{ error }}</div>{% endfor %}
+        {% endfor %}
+        <button class="button" type="submit">Save profile</button>
+    </form>
+    <h2>Verification history</h2>
+    {% for review in reviews %}
+        <p>{{ review.get_status_display }} · {{ review.created_at }}{% if review.reason %} · {{ review.reason }}{% endif %}</p>
+    {% empty %}
+        <p>Your college has not reviewed your profile yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}

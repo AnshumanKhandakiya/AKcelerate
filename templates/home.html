@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}AKcelerate | Campus talent, accelerated{% endblock %}
+
+{% block content %}
+<section class="hero home-hero">
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Placement management system</div>
+    <h1>Where campus talent<br>meets its <em>next career.</em></h1>
+    <p class="subtitle">
+        AKcelerate brings students, recruiters, and placement cells onto one verified platform —
+        so every shortlist is real and every profile is trusted.
+    </p>
+</section>
+
+<section class="portals" id="portals" aria-label="Choose your portal">
+    <article class="portal-card portal-student">
+        <div class="portal-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3 9 9-5 9 5-9 5-9-5Z"/>
+                <path d="M7 11.2v4.3c2.8 2.4 7.2 2.4 10 0v-4.3M21 9v6"/>
+            </svg>
+        </div>
+        <h2>Student Portal</h2>
+        <p>Build your profile, get verified by your college, and meet recruiters.</p>
+        <a class="portal-link" href="{% url 'portal_entry' portal='student' %}">
+            Login or register <span aria-hidden="true">→</span>
+        </a>
+    </article>
+
+    <article class="portal-card portal-college">
+        <div class="portal-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 20h18M5 18V8l7-4 7 4v10M9 18v-6h6v6M3 8h18"/>
+            </svg>
+        </div>
+        <h2>College Portal</h2>
+        <p>Verify your students, approve your college domain, and support placement readiness.</p>
+        <a class="portal-link" href="{% url 'portal_entry' portal='college' %}">
+            Login or register <span aria-hidden="true">→</span>
+        </a>
+    </article>
+
+    <article class="portal-card portal-company">
+        <div class="portal-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="7" width="16" height="13" rx="1"/>
+                <path d="M9 7V4h6v3M8 11v1m4-1v1m4-1v1m-8 3v1m4-1v1m4-1v1"/>
+            </svg>
+        </div>
+        <h2>Company Portal</h2>
+        <p>Discover verified student talent and manage opportunities across colleges.</p>
+        <a class="portal-link" href="{% url 'portal_entry' portal='company' %}">
+            Login or register <span aria-hidden="true">→</span>
+        </a>
+    </article>
+</section>
+
+<section class="steps" aria-label="How AKcelerate works">
+    <article class="step">
+        <div class="step-number">01 <span aria-hidden="true">↗</span></div>
+        <h2>Register</h2>
+        <p>Colleges sign up first, then students join with their approved college email.</p>
+    </article>
+    <article class="step">
+        <div class="step-number">02 <span aria-hidden="true">✓</span></div>
+        <h2>Get verified</h2>
+        <p>Each college reviews its own students so recruiters can trust every profile.</p>
+    </article>
+    <article class="step">
+        <div class="step-number">03 <span aria-hidden="true">⌕</span></div>
+        <h2>Get hired</h2>
+        <p>Companies browse verified talent and manage opportunities in one place.</p>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ portal_name }} Portal | AKcelerate{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="eyebrow">AKcelerate {{ portal_name }} Portal</div>
+    <h1>Welcome to the {{ portal_name }} Portal</h1>
+    <p class="subtitle">Sign in to your account or register to get started.</p>
+    <p>
+        <a class="button" href="{% url 'portal_login' portal=portal %}">Sign in</a>
+        <a class="button" href="{% url 'portal_register' portal=portal %}">Create an account</a>
+    </p>
+    <a class="back" href="{% url 'home' %}">← Back to welcome page</a>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Applications | AKcelerate{% endblock %}
+{% block content %}
+<h1>Applications</h1>
+{% for application in applications %}
+    <article class="card record-card">
+        <h2>{{ application.opportunity.title }}</h2>
+        <p>{{ application.student.program }} · {{ application.student.college.name }}</p>
+        <p>Location: {{ application.student.location|default:'Not specified' }}</p>
+        {% if application.student.skills %}<p>Skills: {{ application.student.skills }}</p>{% endif %}
+        {% if application.student.qualifications %}<p>Qualifications: {{ application.student.qualifications }}</p>{% endif %}
+        {% if application.student.experience %}<p>Experience: {{ application.student.experience }}</p>{% endif %}
+        <p>Status: {{ application.get_status_display }}</p>
+        <form method="post" action="{% url 'update_application' application_id=application.id %}">
+            {% csrf_token %}
+            <label for="status-{{ application.id }}">Update status</label>
+            <select id="status-{{ application.id }}" name="status">
+                {% for value, label in status_form.fields.status.choices %}
+                    <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="button" type="submit">Save status</button>
+        </form>
+    </article>
+{% empty %}
+    <p>No applications are available for review.</p>
+{% endfor %}
+{% endblock %}
