@@ -45,6 +45,10 @@ logger = logging.getLogger(__name__)
 
 
 def _send_student_verification_email(request, user):
+    if settings.EMAIL_BACKEND == 'django.core.mail.backends.console.EmailBackend':
+        raise SMTPException(
+            'Email delivery is not configured. Configure DJANGO_EMAIL_BACKEND and SMTP settings.'
+        )
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     verify_url = request.build_absolute_uri(reverse(
@@ -284,6 +288,10 @@ def portal_dashboard(request, portal):
                 user__is_active=True,
                 user__email_verified_at__isnull=False,
             ).select_related('user', 'college').order_by('created_at')
+            context['unverified_pending_students'] = StudentProfile.objects.filter(
+                status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
+                user__email_verified_at__isnull=True,
+            ).count()
         else:
             college_profile = getattr(request.user, 'college_profile', None)
             context['college_profile'] = college_profile
@@ -299,6 +307,11 @@ def portal_dashboard(request, portal):
                     user__is_active=True,
                     user__email_verified_at__isnull=False,
                 ).select_related('user').order_by('created_at')
+                context['unverified_pending_students'] = StudentProfile.objects.filter(
+                    college=college_profile,
+                    status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
+                    user__email_verified_at__isnull=True,
+                ).count()
     if portal == 'company' and not request.user.is_superuser:
         company = getattr(request.user, 'company_profile', None)
         context['company_profile'] = company

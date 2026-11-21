@@ -86,6 +86,9 @@
 {% if portal == 'college' and college_profile.status == 'APPROVED' or portal == 'college' and is_portal_admin %}
 <section class="card">
     <h2>Students awaiting review</h2>
+    {% if unverified_pending_students %}
+        <p>{{ unverified_pending_students }} student application{{ unverified_pending_students|pluralize }} are awaiting email verification and will appear here after the student confirms the email link.</p>
+    {% endif %}
     {% for student in pending_students %}
         <div class="review-row">
             <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>

@@ -137,6 +137,16 @@ class StudentRegistrationTests(TestCase):
         self.assertContains(dashboard, 'person@one.edu')
         self.assertEqual(self.client.get(path).context['valid'], False)
 
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend')
+    def test_console_email_backend_rejects_student_registration(self):
+        response = self.client.post(
+            reverse('portal_register', kwargs={'portal': 'student'}),
+            self.registration_data(),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(email='person@one.edu').exists())
+        self.assertFalse(StudentProfile.objects.filter(student_id='S-1').exists())
+
     def test_college_domain_requires_superuser_approval(self):
         response = self.client.post(
             reverse('portal_register', kwargs={'portal': 'college'}),

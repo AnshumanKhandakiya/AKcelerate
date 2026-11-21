@@ -56,6 +56,20 @@ Render's app filesystem is not a reliable place for a production SQLite database
 
    The database URL parser requires SSL for PostgreSQL connections. Never commit `.env` or put the Neon URL in source control.
 
+   Student registration requires email verification. Configure SMTP in the same Render environment:
+
+   ```text
+   DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+   DJANGO_DEFAULT_FROM_EMAIL=noreply@example.com
+   DJANGO_EMAIL_HOST=<SMTP host>
+   DJANGO_EMAIL_PORT=587
+   DJANGO_EMAIL_USE_TLS=True
+   DJANGO_EMAIL_HOST_USER=<SMTP username>
+   DJANGO_EMAIL_HOST_PASSWORD=<SMTP password>
+   ```
+
+   Do not use the console email backend for the deployed app. The application will reject student registration rather than create an account whose verification email cannot be delivered.
+
 5. Apply migrations and create the administrator using a Render Shell, or from a local checkout whose private `.env` contains the same `DATABASE_URL`:
 
    ```bash
