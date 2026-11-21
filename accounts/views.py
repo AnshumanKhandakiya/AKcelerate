@@ -56,7 +56,7 @@ def _send_student_verification_email(request, user):
         kwargs={'uidb64': uid, 'token': token},
     ))
     sent_count = send_mail(
-        'Verify your AKcelerate email',
+        'Verify your HireBridge email',
         f'Confirm your student email by opening this link: {verify_url}',
         settings.DEFAULT_FROM_EMAIL,
         [user.email],

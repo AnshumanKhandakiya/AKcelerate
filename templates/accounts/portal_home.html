@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ portal_name }} portal | AKcelerate{% endblock %}
+{% block title %}{{ portal_name }} portal | HireBridge{% endblock %}
 
 {% block content %}
 <section class="hero">
@@ -47,12 +47,12 @@
             <p class="subtitle">Your college registration is waiting for administrator approval. Students cannot register with this domain until it is approved.</p>
             <p>Registered domain: {{ college_profile.domain }}</p>
         {% elif college_profile.status == 'REJECTED' %}
-            <p class="subtitle">Your college registration was not approved. Contact the AKcelerate administrator.</p>
+            <p class="subtitle">Your college registration was not approved. Contact the HireBridge administrator.</p>
         {% else %}
             <p class="subtitle">Manage student verification for {{ college_profile.name }} ({{ college_profile.domain }}).</p>
         {% endif %}
     {% else %}
-        <p class="subtitle">Your {{ portal_name|lower }} workspace is ready for the next stage of AKcelerate.</p>
+        <p class="subtitle">Your {{ portal_name|lower }} workspace is ready for the next stage of HireBridge.</p>
     {% endif %}
 </section>
 
