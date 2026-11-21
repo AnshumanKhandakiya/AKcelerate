@@ -505,9 +505,7 @@ def company_students(request):
         status=StudentProfile.Status.VERIFIED,
         college__status=CollegeProfile.Status.APPROVED,
         user__is_active=True,
-    ).select_related('college').only(
-        'id', 'program', 'location', 'skills', 'qualifications', 'experience', 'college__name',
-    )
+    ).select_related('college', 'user')
     location = request.GET.get('location', '').strip()
     skill = request.GET.get('skill', '').strip()
     if location:
@@ -530,7 +528,7 @@ def company_applications(request):
         student__status=StudentProfile.Status.VERIFIED,
         student__college__status=CollegeProfile.Status.APPROVED,
         student__user__is_active=True,
-    ).select_related('student', 'opportunity')
+    ).select_related('student__user', 'student__college', 'opportunity')
     return render(request, 'accounts/company_applications.html', {
         'applications': applications,
         'status_form': ApplicationStatusForm(),

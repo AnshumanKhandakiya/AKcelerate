@@ -15,8 +15,10 @@
 <section class="portals">
     {% for student in students %}
         <article class="card">
-            <h2>{{ student.program }}</h2>
-            <p>{{ student.college.name }} · {{ student.location|default:'Location not specified' }}</p>
+            <h2>{{ student.user.get_full_name|default:'Name not provided' }}</h2>
+            <p><strong>College:</strong> {{ student.college.name }}</p>
+            <p><strong>Program:</strong> {{ student.program }}</p>
+            <p><strong>Location:</strong> {{ student.location|default:'Not specified' }}</p>
             {% if student.skills %}<p><strong>Skills:</strong> {{ student.skills }}</p>{% endif %}
             {% if student.qualifications %}<p><strong>Qualifications:</strong> {{ student.qualifications }}</p>{% endif %}
             {% if student.experience %}<p><strong>Experience:</strong> {{ student.experience }}</p>{% endif %}

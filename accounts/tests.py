@@ -216,6 +216,7 @@ class RecruitmentPermissionTests(TestCase):
         self.student_user = User.objects.create_user(
             username='student', email='student@school.edu',
             password='Student-password-123!', role=User.Role.STUDENT,
+            first_name='Taylor', last_name='Student',
             email_verified_at=timezone.now(),
         )
         self.student = StudentProfile.objects.create(
@@ -278,7 +279,12 @@ class RecruitmentPermissionTests(TestCase):
         self.student.status = StudentProfile.Status.VERIFIED
         self.student.save(update_fields=['status'])
         response = self.client.get(url)
+        self.assertContains(response, 'Taylor Student')
+        self.assertContains(response, 'School')
         self.assertContains(response, 'Engineering')
+        self.assertContains(response, 'Python')
+        self.assertContains(response, 'Auckland')
+        self.assertContains(response, 'Software engineering intern')
         self.assertNotContains(response, 'student@school.edu')
         self.assertNotContains(response, 'PRIVATE-ID')
 
@@ -417,10 +423,13 @@ class RecruitmentPermissionTests(TestCase):
         application = Application.objects.get(opportunity=opportunity, student=self.student)
 
         self.client.force_login(self.company_user)
-        self.assertContains(
-            self.client.get(reverse('company_applications')),
-            opportunity.title,
-        )
+        response = self.client.get(reverse('company_applications'))
+        self.assertContains(response, opportunity.title)
+        self.assertContains(response, 'Taylor Student')
+        self.assertContains(response, 'School')
+        self.assertContains(response, 'Python')
+        self.assertNotContains(response, 'student@school.edu')
+        self.assertNotContains(response, 'PRIVATE-ID')
         response = self.client.post(
             reverse('update_application', kwargs={'application_id': application.pk}),
             {'status': Application.Status.SHORTLISTED},

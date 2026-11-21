@@ -9,7 +9,7 @@ AKcelerate is a Django college-project prototype for a college-verified student 
 - Student registration matches the college from the approved email domain and is ready for college profile review.
 - Students can maintain their academic profile, skills, qualifications, and experience; verified profile changes return for college review.
 - College staff can review only their own students and see which companies selected them.
-- Companies can manage opportunities, browse verified student profiles, and mark applications as selected.
+- Companies can manage opportunities, browse verified student names and profiles (college, program, location, skills, qualifications, and experience), review applications, and mark applications as selected. Student IDs and email addresses remain private.
 - Selected students see an in-app notice on their dashboard after sign-in.
 - Django admin is available at `/admin/`.
 

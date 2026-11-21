@@ -5,11 +5,13 @@
 {% for application in applications %}
     <article class="card record-card">
         <h2>{{ application.opportunity.title }}</h2>
-        <p>{{ application.student.program }} · {{ application.student.college.name }}</p>
-        <p>Location: {{ application.student.location|default:'Not specified' }}</p>
-        {% if application.student.skills %}<p>Skills: {{ application.student.skills }}</p>{% endif %}
-        {% if application.student.qualifications %}<p>Qualifications: {{ application.student.qualifications }}</p>{% endif %}
-        {% if application.student.experience %}<p>Experience: {{ application.student.experience }}</p>{% endif %}
+        <p><strong>Student:</strong> {{ application.student.user.get_full_name|default:'Name not provided' }}</p>
+        <p><strong>College:</strong> {{ application.student.college.name }}</p>
+        <p><strong>Program:</strong> {{ application.student.program }}</p>
+        <p><strong>Location:</strong> {{ application.student.location|default:'Not specified' }}</p>
+        {% if application.student.skills %}<p><strong>Skills:</strong> {{ application.student.skills }}</p>{% endif %}
+        {% if application.student.qualifications %}<p><strong>Qualifications:</strong> {{ application.student.qualifications }}</p>{% endif %}
+        {% if application.student.experience %}<p><strong>Experience:</strong> {{ application.student.experience }}</p>{% endif %}
         <p>Status: {{ application.get_status_display }}</p>
         <form method="post" action="{% url 'update_application' application_id=application.id %}">
             {% csrf_token %}
