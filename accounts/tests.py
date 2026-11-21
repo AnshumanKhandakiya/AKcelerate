@@ -105,7 +105,7 @@ class StudentRegistrationTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertFalse(User.objects.filter(email=email).exists())
 
-    def test_approved_domain_registers_inactive_student_then_verifies_once(self):
+    def test_approved_domain_registers_active_student_for_college_review(self):
         response = self.client.post(
             reverse('portal_register', kwargs={'portal': 'student'}),
             self.registration_data(),
@@ -114,38 +114,23 @@ class StudentRegistrationTests(TestCase):
         student_user = User.objects.get(email='person@one.edu')
         profile = StudentProfile.objects.get(user=student_user)
         self.assertEqual(profile.college, self.college)
-        self.assertFalse(student_user.is_active)
-        self.assertEqual(len(mail.outbox), 1)
-        self.client.force_login(self.college_user)
-        dashboard = self.client.get(reverse('portal_dashboard', kwargs={'portal': 'college'}))
-        self.assertNotContains(dashboard, 'person@one.edu')
-        self.client.logout()
-
-        link = re.search(r'http://testserver\S+', mail.outbox[0].body).group(0)
-        path = urlparse(link).path
-        self.assertEqual(self.client.get(path).status_code, 200)
-        self.assertRedirects(
-            self.client.post(path),
-            reverse('portal_login', kwargs={'portal': 'student'}),
-        )
-        student_user.refresh_from_db()
         self.assertTrue(student_user.is_active)
         self.assertIsNotNone(student_user.email_verified_at)
-        self.assertEqual(profile.status, StudentProfile.Status.PENDING)
         self.client.force_login(self.college_user)
         dashboard = self.client.get(reverse('portal_dashboard', kwargs={'portal': 'college'}))
         self.assertContains(dashboard, 'person@one.edu')
-        self.assertEqual(self.client.get(path).context['valid'], False)
+        self.assertEqual(profile.status, StudentProfile.Status.PENDING)
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend')
-    def test_console_email_backend_rejects_student_registration(self):
+    def test_console_email_backend_does_not_block_project_student_registration(self):
         response = self.client.post(
             reverse('portal_register', kwargs={'portal': 'student'}),
             self.registration_data(),
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(User.objects.filter(email='person@one.edu').exists())
-        self.assertFalse(StudentProfile.objects.filter(student_id='S-1').exists())
+        self.assertRedirects(response, reverse('portal_login', kwargs={'portal': 'student'}))
+        student = User.objects.get(email='person@one.edu')
+        self.assertTrue(student.is_active)
+        self.assertIsNotNone(student.email_verified_at)
 
     def test_college_domain_requires_superuser_approval(self):
         response = self.client.post(
@@ -188,7 +173,7 @@ class StudentRegistrationTests(TestCase):
             student_data,
         )
         self.assertRedirects(response, reverse('portal_login', kwargs={'portal': 'student'}))
-        self.assertFalse(User.objects.get(email='new-student@new.edu').is_active)
+        self.assertTrue(User.objects.get(email='new-student@new.edu').is_active)
 
     def test_company_registration_creates_company_profile(self):
         response = self.client.post(
@@ -297,8 +282,7 @@ class RecruitmentPermissionTests(TestCase):
         self.assertNotContains(response, 'student@school.edu')
         self.assertNotContains(response, 'PRIVATE-ID')
 
-    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
-    def test_existing_unverified_student_stays_hidden_until_resend_confirmation(self):
+    def test_existing_unverified_student_remains_visible_for_college_review(self):
         self.student.status = StudentProfile.Status.VERIFIED
         self.student.save(update_fields=['status'])
         self.student_user.email_verified_at = None
@@ -309,25 +293,13 @@ class RecruitmentPermissionTests(TestCase):
             description='A published role.',
             status=Opportunity.Status.PUBLISHED,
         )
-        self.client.force_login(self.company_user)
-        self.assertNotContains(self.client.get(reverse('company_students')), 'Engineering')
+        self.student_user.is_active = True
+        self.student_user.save(update_fields=['is_active'])
 
         self.client.force_login(self.student_user)
-        response = self.client.post(
-            reverse('apply_opportunity', kwargs={'opportunity_id': opportunity.pk}),
-        )
-        self.assertEqual(response.status_code, 403)
-        self.assertFalse(Application.objects.filter(opportunity=opportunity).exists())
-        response = self.client.post(reverse('resend_email_verification'))
-        self.assertRedirects(response, reverse('portal_dashboard', kwargs={'portal': 'student'}))
-        self.assertEqual(len(mail.outbox), 1)
-        link = re.search(r'http://testserver\S+', mail.outbox[0].body).group(0)
-        path = urlparse(link).path
-        self.client.logout()
-        self.assertTrue(self.client.get(path).context['valid'])
-        self.client.post(path)
-        self.student_user.refresh_from_db()
-        self.assertIsNotNone(self.student_user.email_verified_at)
+        response = self.client.post(reverse('apply_opportunity', kwargs={'opportunity_id': opportunity.pk}))
+        self.assertRedirects(response, reverse('opportunity_list'))
+        self.assertTrue(Application.objects.filter(opportunity=opportunity).exists())
         self.client.force_login(self.company_user)
         self.assertContains(self.client.get(reverse('company_students')), 'Engineering')
 
@@ -500,14 +472,15 @@ class EmailVerificationExpiryTests(TestCase):
         response = self.client.get(reverse('password_reset'))
         self.assertEqual(response.status_code, 200)
 
-    def test_pending_student_cannot_login_before_email_verification(self):
+    def test_project_student_account_can_login(self):
         user = User.objects.create_user(
             username='inactive', email='inactive@school.edu',
             password='Student-password-123!', role=User.Role.STUDENT,
-            is_active=False,
+            is_active=True,
+            email_verified_at=timezone.now(),
         )
         self.client.post(
             reverse('portal_login', kwargs={'portal': 'student'}),
             {'username': user.username, 'password': 'Student-password-123!'},
         )
-        self.assertFalse('_auth_user_id' in self.client.session)
+        self.assertTrue('_auth_user_id' in self.client.session)

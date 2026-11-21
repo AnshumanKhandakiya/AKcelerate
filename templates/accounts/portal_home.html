@@ -9,15 +9,6 @@
     {% if is_portal_admin %}
         <p class="subtitle">Administrator access is enabled for every portal.</p>
     {% elif portal == 'student' and student_profile %}
-        {% if not email_is_verified %}
-            <div class="message">
-                Verify your email before your college can review your profile or companies can discover it.
-                <form method="post" action="{% url 'resend_email_verification' %}">
-                    {% csrf_token %}
-                    <button class="button" type="submit">Send verification link</button>
-                </form>
-            </div>
-        {% endif %}
         {% if student_profile.status == 'PENDING' or student_profile.status == 'RESUBMISSION_REQUIRED' %}
             <p class="subtitle">Your college is reviewing your student details. Your account is pending verification.</p>
             <p>College: {{ student_profile.college.name }} · Program: {{ student_profile.program }}</p>
@@ -86,9 +77,6 @@
 {% if portal == 'college' and college_profile.status == 'APPROVED' or portal == 'college' and is_portal_admin %}
 <section class="card">
     <h2>Students awaiting review</h2>
-    {% if unverified_pending_students %}
-        <p>{{ unverified_pending_students }} student application{{ unverified_pending_students|pluralize }} are awaiting email verification and will appear here after the student confirms the email link.</p>
-    {% endif %}
     {% for student in pending_students %}
         <div class="review-row">
             <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>

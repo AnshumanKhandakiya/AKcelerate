@@ -133,7 +133,8 @@ def portal_register(request, portal):
                 user = form.save(commit=False)
                 user.role = expected_role
                 if portal == 'student':
-                    user.is_active = False
+                    user.is_active = True
+                    user.email_verified_at = timezone.now()
                 user.save()
                 if portal == 'student':
                     domain = user.email.rsplit('@', 1)[-1].lower()
@@ -147,7 +148,6 @@ def portal_register(request, portal):
                         student_id=form.cleaned_data['student_id'],
                         program=form.cleaned_data['program'],
                     )
-                    _send_student_verification_email(request, user)
                 elif portal == 'college':
                     domain = user.email.rsplit('@', 1)[-1].lower()
                     CollegeProfile.objects.create(
@@ -165,14 +165,9 @@ def portal_register(request, portal):
             form.add_error('email', 'This college domain is no longer approved. Please contact your college.')
         except IntegrityError:
             form.add_error(None, 'An account or profile with those details already exists.')
-        except (OSError, SMTPException):
-            if portal != 'student':
-                raise
-            logger.exception('Could not send student email verification')
-            form.add_error(None, 'We could not send the verification email. Please try again later.')
         else:
             if portal == 'student':
-                messages.success(request, 'Check your college email for a verification link before signing in.')
+                messages.success(request, 'Student registration completed. Wait for your college to verify your profile.')
             elif portal == 'college':
                 messages.success(request, 'Your college registration is awaiting administrator approval.')
             else:
@@ -286,12 +281,7 @@ def portal_dashboard(request, portal):
             context['pending_students'] = StudentProfile.objects.filter(
                 status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
                 user__is_active=True,
-                user__email_verified_at__isnull=False,
             ).select_related('user', 'college').order_by('created_at')
-            context['unverified_pending_students'] = StudentProfile.objects.filter(
-                status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
-                user__email_verified_at__isnull=True,
-            ).count()
         else:
             college_profile = getattr(request.user, 'college_profile', None)
             context['college_profile'] = college_profile
@@ -305,13 +295,7 @@ def portal_dashboard(request, portal):
                     college=college_profile,
                     status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
                     user__is_active=True,
-                    user__email_verified_at__isnull=False,
                 ).select_related('user').order_by('created_at')
-                context['unverified_pending_students'] = StudentProfile.objects.filter(
-                    college=college_profile,
-                    status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
-                    user__email_verified_at__isnull=True,
-                ).count()
     if portal == 'company' and not request.user.is_superuser:
         company = getattr(request.user, 'company_profile', None)
         context['company_profile'] = company
@@ -322,7 +306,6 @@ def portal_dashboard(request, portal):
                 student__status=StudentProfile.Status.VERIFIED,
                 student__college__status=CollegeProfile.Status.APPROVED,
                 student__user__is_active=True,
-                student__user__email_verified_at__isnull=False,
             ).select_related('student', 'opportunity')
     return render(request, 'accounts/portal_home.html', context)
 
@@ -334,7 +317,6 @@ def verify_student(request, student_id):
     if request.user.is_superuser:
         student_query = StudentProfile.objects.filter(
             user__is_active=True,
-            user__email_verified_at__isnull=False,
         ).select_related('college', 'user')
     else:
         college = getattr(request.user, 'college_profile', None)
@@ -343,7 +325,6 @@ def verify_student(request, student_id):
         student_query = StudentProfile.objects.filter(
             college=college,
             user__is_active=True,
-            user__email_verified_at__isnull=False,
         ).select_related('college', 'user')
     student = get_object_or_404(student_query, pk=student_id)
     new_status = request.POST.get('status')
@@ -456,9 +437,8 @@ def apply_opportunity(request, opportunity_id):
     if (
         student.status != StudentProfile.Status.VERIFIED
         or student.college.status != CollegeProfile.Status.APPROVED
-        or student.user.email_verified_at is None
     ):
-        return HttpResponseForbidden('Verify your email and wait for your college to verify your profile before applying.')
+        return HttpResponseForbidden('Wait for your college to verify your profile before applying.')
     opportunity = get_object_or_404(
         Opportunity.objects.filter(status=Opportunity.Status.PUBLISHED),
         pk=opportunity_id,
@@ -525,7 +505,6 @@ def company_students(request):
         status=StudentProfile.Status.VERIFIED,
         college__status=CollegeProfile.Status.APPROVED,
         user__is_active=True,
-        user__email_verified_at__isnull=False,
     ).select_related('college').only(
         'id', 'program', 'location', 'skills', 'qualifications', 'experience', 'college__name',
     )
@@ -551,7 +530,6 @@ def company_applications(request):
         student__status=StudentProfile.Status.VERIFIED,
         student__college__status=CollegeProfile.Status.APPROVED,
         student__user__is_active=True,
-        student__user__email_verified_at__isnull=False,
     ).select_related('student', 'opportunity')
     return render(request, 'accounts/company_applications.html', {
         'applications': applications,
@@ -570,7 +548,6 @@ def update_application(request, application_id):
             student__status=StudentProfile.Status.VERIFIED,
             student__college__status=CollegeProfile.Status.APPROVED,
             student__user__is_active=True,
-            student__user__email_verified_at__isnull=False,
         ),
         pk=application_id,
     )
