@@ -1,6 +1,6 @@
 # AKcelerate
 
-AKcelerate is a Django college-project prototype for a college-verified student recruitment platform.
+AKcelerate is a Django project for college-verified student placements.
 
 ## Features
 

@@ -5,12 +5,12 @@
 {% block content %}
 <section class="hero">
     <div class="eyebrow">HireBridge {{ portal_name }} Portal</div>
-    <h1>Welcome to the {{ portal_name }} Portal</h1>
-    <p class="subtitle">Sign in to your account or register to get started.</p>
+    <h1>{{ portal_name }} portal</h1>
+    <p class="subtitle">Sign in or create an account.</p>
     <p>
         <a class="button" href="{% url 'portal_login' portal=portal %}">Sign in</a>
         <a class="button" href="{% url 'portal_register' portal=portal %}">Create an account</a>
     </p>
-    <a class="back" href="{% url 'home' %}">← Back to welcome page</a>
+    <a class="back" href="{% url 'home' %}">← Back to home</a>
 </section>
 {% endblock %}

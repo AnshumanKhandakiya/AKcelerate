@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}HireBridge | Campus talent, accelerated{% endblock %}
+{% block title %}HireBridge | Campus placements{% endblock %}
 
 {% block content %}
 <section class="hero home-hero">
     <div class="eyebrow"><span class="eyebrow-dot"></span>Placement management system</div>
-    <h1>Where campus talent<br>meets its <em>next career.</em></h1>
+    <h1>Campus placements,<br>in one place.</h1>
     <p class="subtitle">
-        HireBridge brings students, recruiters, and placement cells onto one verified platform —
-        so every shortlist is real and every profile is trusted.
+        Students, colleges, and companies use HireBridge to manage profiles, verification,
+        applications, and selections.
     </p>
 </section>
 
@@ -21,7 +21,7 @@
             </svg>
         </div>
         <h2>Student Portal</h2>
-        <p>Build your profile, get verified by your college, and meet recruiters.</p>
+        <p>Build a profile, complete college verification, and apply for opportunities.</p>
         <a class="portal-link" href="{% url 'portal_entry' portal='student' %}">
             Login or register <span aria-hidden="true">→</span>
         </a>
@@ -34,7 +34,7 @@
             </svg>
         </div>
         <h2>College Portal</h2>
-        <p>Verify your students, approve your college domain, and support placement readiness.</p>
+        <p>Verify students, approve college domains, and review placement activity.</p>
         <a class="portal-link" href="{% url 'portal_entry' portal='college' %}">
             Login or register <span aria-hidden="true">→</span>
         </a>
@@ -48,7 +48,7 @@
             </svg>
         </div>
         <h2>Company Portal</h2>
-        <p>Discover verified student talent and manage opportunities across colleges.</p>
+        <p>View college-verified students and manage opportunities across colleges.</p>
         <a class="portal-link" href="{% url 'portal_entry' portal='company' %}">
             Login or register <span aria-hidden="true">→</span>
         </a>

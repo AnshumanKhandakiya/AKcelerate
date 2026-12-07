@@ -52,7 +52,7 @@
             <p class="subtitle">Manage student verification for {{ college_profile.name }} ({{ college_profile.domain }}).</p>
         {% endif %}
     {% else %}
-        <p class="subtitle">Your {{ portal_name|lower }} workspace is ready for the next stage of HireBridge.</p>
+        <p class="subtitle">You are signed in to the {{ portal_name|lower }} portal.</p>
     {% endif %}
 </section>
 
@@ -150,5 +150,5 @@
 </section>
 {% endif %}
 
-<a class="back" href="{% url 'home' %}">← Back to welcome page</a>
+<a class="back" href="{% url 'home' %}">← Back to home</a>
 {% endblock %}
