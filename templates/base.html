@@ -387,6 +387,43 @@
         .selection-notice h2 { margin: 8px 0; color: var(--teal); }
         .selection-notice p { margin: 8px 0 0; }
 
+        .college-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            margin: 0 0 20px;
+        }
+
+        .college-progress h2 { margin-bottom: 8px; }
+        .college-progress p { margin: 0; }
+
+        .selection-progress-ring {
+            position: relative;
+            display: grid;
+            width: 148px;
+            aspect-ratio: 1;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 50%;
+            background: conic-gradient(var(--teal) var(--progress), var(--line) var(--progress));
+        }
+
+        .selection-progress-ring::before {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: var(--card);
+            content: '';
+        }
+
+        .selection-progress-value {
+            z-index: 1;
+            color: var(--ink);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
         .panel {
             width: min(100%, 560px);
             margin: 14px auto 28px;

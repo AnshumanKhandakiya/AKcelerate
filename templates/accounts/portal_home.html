@@ -56,6 +56,21 @@
     {% endif %}
 </section>
 
+{% if portal == 'college' and college_profile and college_profile.status == 'APPROVED' %}
+<section class="college-progress card" aria-labelledby="college-progress-title">
+    <div>
+        <h2 id="college-progress-title">Placement progress</h2>
+        <p>{{ selected_student_count }} of {{ student_count }} students selected by companies</p>
+    </div>
+    <div class="selection-progress-ring"
+         style="--progress: {{ selection_percentage }}%;"
+         role="img"
+         aria-label="{{ selection_percentage }} percent of registered students have been selected">
+        <span class="selection-progress-value">{{ selection_percentage }}%</span>
+    </div>
+</section>
+{% endif %}
+
 {% if portal == 'college' and is_portal_admin %}
 <section class="card stack-card">
     <h2>College registrations awaiting approval</h2>

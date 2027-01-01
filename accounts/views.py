@@ -296,6 +296,21 @@ def portal_dashboard(request, portal):
                     status__in=(StudentProfile.Status.PENDING, StudentProfile.Status.RESUBMISSION_REQUIRED),
                     user__is_active=True,
                 ).select_related('user').order_by('created_at')
+                total_students = StudentProfile.objects.filter(
+                    college=college_profile,
+                    user__is_active=True,
+                ).count()
+                selected_students = StudentProfile.objects.filter(
+                    college=college_profile,
+                    user__is_active=True,
+                    applications__status=Application.Status.SELECTED,
+                ).distinct().count()
+                context['student_count'] = total_students
+                context['selected_student_count'] = selected_students
+                context['selection_percentage'] = (
+                    round(selected_students * 100 / total_students)
+                    if total_students else 0
+                )
     if portal == 'company' and not request.user.is_superuser:
         company = getattr(request.user, 'company_profile', None)
         context['company_profile'] = company

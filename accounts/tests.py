@@ -264,6 +264,63 @@ class RecruitmentPermissionTests(TestCase):
         self.assertEqual(self.student.reviewed_by, self.college_user)
         self.assertEqual(self.student.reviews.get().reason, 'Please correct the program.')
 
+    def test_college_dashboard_shows_unique_selected_student_progress(self):
+        another_student_user = User.objects.create_user(
+            username='another-student',
+            email='another@school.edu',
+            password='Student-password-123!',
+            role=User.Role.STUDENT,
+            email_verified_at=timezone.now(),
+        )
+        StudentProfile.objects.create(
+            user=another_student_user,
+            college=self.college,
+            student_id='S-2',
+            program='Science',
+        )
+        first_opportunity = Opportunity.objects.create(
+            company=self.company,
+            title='First role',
+            description='First role.',
+        )
+        second_opportunity = Opportunity.objects.create(
+            company=self.company,
+            title='Second role',
+            description='Second role.',
+        )
+        Application.objects.create(
+            opportunity=first_opportunity,
+            student=self.student,
+            status=Application.Status.SELECTED,
+        )
+        self.student.status = StudentProfile.Status.VERIFIED
+        self.student.save(update_fields=['status'])
+        Application.objects.create(
+            opportunity=second_opportunity,
+            student=self.student,
+            status=Application.Status.SELECTED,
+        )
+
+        self.client.force_login(self.college_user)
+        response = self.client.get(reverse('portal_dashboard', kwargs={'portal': 'college'}))
+
+        self.assertEqual(response.context['student_count'], 2)
+        self.assertEqual(response.context['selected_student_count'], 1)
+        self.assertEqual(response.context['selection_percentage'], 50)
+        self.assertContains(response, '1 of 2 students selected by companies')
+        self.assertContains(response, '50 percent of registered students have been selected')
+
+    def test_college_dashboard_progress_is_zero_without_students(self):
+        self.student.delete()
+        self.client.force_login(self.college_user)
+
+        response = self.client.get(reverse('portal_dashboard', kwargs={'portal': 'college'}))
+
+        self.assertEqual(response.context['student_count'], 0)
+        self.assertEqual(response.context['selected_student_count'], 0)
+        self.assertEqual(response.context['selection_percentage'], 0)
+        self.assertContains(response, '0 of 0 students selected by companies')
+
     def test_company_directory_hides_unverified_and_private_student_data(self):
         self.client.force_login(self.company_user)
         url = reverse('company_students')
