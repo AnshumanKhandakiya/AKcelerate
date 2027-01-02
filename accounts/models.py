@@ -57,6 +57,7 @@ class StudentProfile(models.Model):
     )
     student_id = models.CharField(max_length=50)
     program = models.CharField(max_length=150)
+    year_of_study = models.CharField(max_length=50, blank=True)
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.PENDING)
     location = models.CharField(max_length=150, blank=True)
     skills = models.TextField(blank=True)
@@ -91,6 +92,7 @@ class StudentProfile(models.Model):
             verification_fields = (
                 'student_id',
                 'program',
+                'year_of_study',
                 'location',
                 'skills',
                 'qualifications',

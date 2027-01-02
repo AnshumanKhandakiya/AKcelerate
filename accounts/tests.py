@@ -264,6 +264,29 @@ class RecruitmentPermissionTests(TestCase):
         self.assertEqual(self.student.reviewed_by, self.college_user)
         self.assertEqual(self.student.reviews.get().reason, 'Please correct the program.')
 
+    def test_year_of_study_change_requires_college_review(self):
+        self.student.status = StudentProfile.Status.VERIFIED
+        self.student.save(update_fields=['status'])
+        self.client.force_login(self.student_user)
+
+        response = self.client.post(reverse('student_profile'), {
+            'student_id': self.student.student_id,
+            'program': self.student.program,
+            'year_of_study': 'Final year',
+            'location': self.student.location,
+            'skills': self.student.skills,
+            'qualifications': self.student.qualifications,
+            'experience': self.student.experience,
+        })
+
+        self.assertRedirects(response, reverse('student_profile'))
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.year_of_study, 'Final year')
+        self.assertEqual(self.student.status, StudentProfile.Status.RESUBMISSION_REQUIRED)
+        self.client.force_login(self.college_user)
+        response = self.client.get(reverse('portal_dashboard', kwargs={'portal': 'college'}))
+        self.assertContains(response, 'College year: Final year')
+
     def test_college_dashboard_shows_unique_selected_student_progress(self):
         another_student_user = User.objects.create_user(
             username='another-student',
@@ -396,6 +419,7 @@ class RecruitmentPermissionTests(TestCase):
         response = self.client.post(reverse('student_profile'), {
             'student_id': self.student.student_id,
             'program': self.student.program,
+            'year_of_study': self.student.year_of_study,
             'location': self.student.location,
             'skills': self.student.skills,
             'qualifications': self.student.qualifications,

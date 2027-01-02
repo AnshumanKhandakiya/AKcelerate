@@ -117,7 +117,18 @@ class CompanyRegistrationForm(PortalRegistrationForm):
 class StudentProfileForm(forms.ModelForm):
     class Meta:
         model = StudentProfile
-        fields = ('student_id', 'program', 'location', 'skills', 'qualifications', 'experience')
+        fields = (
+            'student_id', 'program', 'year_of_study', 'location',
+            'skills', 'qualifications', 'experience',
+        )
+        labels = {
+            'year_of_study': 'College year',
+            'skills': 'Skills learned',
+        }
+        help_texts = {
+            'year_of_study': 'For example, Year 2 or Final year.',
+            'skills': 'List skills you have learned, separated by commas or on separate lines.',
+        }
         widgets = {
             'skills': forms.Textarea(attrs={'rows': 3}),
             'qualifications': forms.Textarea(attrs={'rows': 3}),

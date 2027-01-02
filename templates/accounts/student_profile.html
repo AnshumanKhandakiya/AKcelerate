@@ -5,6 +5,7 @@
     <h1 style="font-size: 2rem">Student profile</h1>
     <p>Verification status: <strong>{{ profile.get_status_display }}</strong></p>
     {% if profile.review_reason %}<p>{{ profile.review_reason }}</p>{% endif %}
+    <p>Changes to your academic details and skills are sent to your college for review.</p>
     <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}

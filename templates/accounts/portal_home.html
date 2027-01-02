@@ -11,7 +11,8 @@
     {% elif portal == 'student' and student_profile %}
         {% if student_profile.status == 'PENDING' or student_profile.status == 'RESUBMISSION_REQUIRED' %}
             <p class="subtitle">Your college is reviewing your student details. Your account is pending verification.</p>
-            <p>College: {{ student_profile.college.name }} · Program: {{ student_profile.program }}</p>
+            <p>College: {{ student_profile.college.name }} · Program: {{ student_profile.program }}
+                {% if student_profile.year_of_study %}· {{ student_profile.year_of_study }}{% endif %}</p>
             {% if student_profile.review_reason %}<p>{{ student_profile.review_reason }}</p>{% endif %}
         {% elif student_profile.status == 'REJECTED' %}
             <p class="subtitle">Your college could not verify your details. Reason: {{ student_profile.review_reason|default:'Contact your college for next steps.' }}</p>
@@ -97,7 +98,8 @@
             <strong>{{ student.user.get_full_name|default:student.user.username }}</strong>
             · {{ student.user.email }}<br>
             Student ID: {{ student.student_id }} · Program: {{ student.program }}
-            {% if student.skills %}<p>Skills: {{ student.skills }}</p>{% endif %}
+            {% if student.year_of_study %}· College year: {{ student.year_of_study }}{% endif %}
+            {% if student.skills %}<p>Skills learned: {{ student.skills }}</p>{% endif %}
             {% if student.qualifications %}<p>Qualifications: {{ student.qualifications }}</p>{% endif %}
             {% if student.experience %}<p>Experience: {{ student.experience }}</p>{% endif %}
             {% if student.review_reason %}<p>Reason: {{ student.review_reason }}</p>{% endif %}
